@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 110% -10%, rgba(246, 230, 224, .9), transparent 60%),
+      radial-gradient(50rem 36rem at -20% 30%, rgba(245, 239, 230, .9), transparent 60%);
+  }
+  ::selection { background: #f2d9d3; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-muted backdrop-blur; }
+  .h2 { @apply font-serif text-[34px] leading-[1.08] tracking-[-0.01em] text-ink sm:text-5xl; }
+  .lead { @apply text-[15.5px] leading-relaxed text-muted sm:text-[17px]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-bold transition-all duration-300 active:scale-[.97]; }
+  .btn-dark { @apply btn bg-ink text-white shadow-soft hover:bg-maroon hover:shadow-lift; }
+  .btn-light { @apply btn border border-ink/15 bg-white/80 text-ink hover:border-ink/40 hover:bg-white; }
+  .card { @apply rounded-[28px] border border-ink/[.06] bg-white/80 shadow-soft backdrop-blur; }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d9cfc4; border-radius: 999px; }
