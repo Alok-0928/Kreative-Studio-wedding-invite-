@@ -12,7 +12,8 @@ export default function FAQ() {
         <Reveal className="text-center lg:text-left">
           <span className="eyebrow">FAQ</span>
           <h2 className="h2 mt-4">Questions, <em className="text-maroon">answered</em></h2>
-          <p className="lead mt-4">Still unsure? Message us on WhatsApp and we will help you pick.</p>
+          {/* Old text: Still unsure? Message us on WhatsApp and we will help you pick. */}
+          <p className="lead mt-4">Still unsure? Email us at hello@kreativestudio.com and we will help you pick.</p>
         </Reveal>
 
         <div className="flex flex-col gap-3">

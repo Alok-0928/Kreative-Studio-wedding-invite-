@@ -1,8 +1,10 @@
 import React from 'react';
-import { ArrowRight, Instagram, Mail, MessageCircle, Youtube } from 'lucide-react';
+import { ArrowRight, Instagram, Mail, Youtube } from 'lucide-react';
 import Reveal from './Reveal';
 import { SITE_CONFIG } from '../config/siteConfig';
-import { waLink } from '../lib/utils';
+// Pre-payment WhatsApp chat removed; WhatsApp triggers automatically after verified payment
+// import { MessageCircle } from 'lucide-react';
+// import { waLink } from '../lib/utils';
 
 export default function Footer({ onHome }) {
   const nav = (e, h) => { if (onHome) { e.preventDefault(); onHome(h); } };
@@ -22,9 +24,10 @@ export default function Footer({ onHome }) {
               <a href="#templates" onClick={(e) => nav(e, '#templates')} className="btn-dark group w-full sm:w-auto">
                 Browse templates <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
-              <a href={waLink(`Hi ${SITE_CONFIG.brandName}! I have a question about your wedding invite websites.`)} target="_blank" rel="noopener noreferrer" className="btn-light w-full sm:w-auto">
+              {/* Pre-payment WhatsApp chat button removed; WhatsApp opens automatically after payment */}
+              {/* <a href={waLink(`Hi ${SITE_CONFIG.brandName}! I have a question about your wedding invite websites.`)} target="_blank" rel="noopener noreferrer" className="btn-light w-full sm:w-auto">
                 <MessageCircle className="h-4 w-4 text-[#1fa855]" /> Chat on WhatsApp
-              </a>
+              </a> */}
             </div>
           </div>
         </Reveal>
@@ -58,7 +61,8 @@ export default function Footer({ onHome }) {
           <p className="text-[13px] font-bold uppercase tracking-wider text-ink">Help</p>
           <ul className="mt-4 space-y-2.5 text-[14px] text-muted">
             <li><a href={`mailto:${SITE_CONFIG.supportEmail}`} className="hover:text-ink">{SITE_CONFIG.supportEmail}</a></li>
-            <li><a href={waLink('Hi! I need help with my wedding invite.')} target="_blank" rel="noopener noreferrer" className="hover:text-ink">WhatsApp support</a></li>
+            {/* Pre-payment WhatsApp support link removed */}
+            {/* <li><a href={waLink('Hi! I need help with my wedding invite.')} target="_blank" rel="noopener noreferrer" className="hover:text-ink">WhatsApp support</a></li> */}
             <li><a href="#privacy" className="hover:text-ink">Privacy policy</a></li>
             <li><a href="#terms" className="hover:text-ink">Terms &amp; refunds</a></li>
           </ul>
