@@ -79,7 +79,8 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 1.1 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-semibold text-muted lg:justify-start"
           >
-            {['Ready in 12 hours', 'One-time ₹3,999', 'Opens from WhatsApp'].map((t) => (
+            {/* Old price: 'One-time ₹3,999' */}
+            {['Ready in 12 hours', 'One-time ₹599', 'Opens from WhatsApp'].map((t) => (
               <li key={t} className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 {t}

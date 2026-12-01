@@ -9,7 +9,8 @@ export const SITE_CONFIG = {
   // Your business WhatsApp number with country code, no + or spaces (e.g. 919876543210)
   whatsappNumber: '919876543210',
 
-  defaultPrice: '₹3,999',
+  // Old price: defaultPrice: '₹3,999',
+  defaultPrice: '₹599',
 
   // Social links (leave '' to hide an icon)
   instagram: 'https://instagram.com',

@@ -31,7 +31,8 @@ export default function CheckoutModal({ template, onClose }) {
 
   const payOnline = () => {
     const start = () => {
-      const amount = (parseInt(template.price.replace(/[^0-9]/g, ''), 10) || 3999) * 100;
+      // Old fallback: 3999
+      const amount = (parseInt(template.price.replace(/[^0-9]/g, ''), 10) || 599) * 100;
       const rzp = new window.Razorpay({
         key: SITE_CONFIG.razorpayKeyId,
         amount,
