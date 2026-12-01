@@ -3,19 +3,48 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight, Monitor, ShoppingBag, Smartphone, X } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
 import { TEMPLATES } from '../data/templates';
+import { SITE_CONFIG } from '../config/siteConfig';
 import { useLockScroll } from '../lib/utils';
 
 /*
   Live demo viewer.
-  • If a template has `demoUrl` (e.g. '/demos/peacock.html'), the real invite loads in a phone.
+  • If a template has `demoUrl`, fetches a short-lived signed preview URL from /api/preview-token.
   • Otherwise a drawn preview plays, with a "demo coming soon" note.
 */
 export default function FullScreenDemo({ template, onClose, onBuy }) {
   useLockScroll();
   const [t, setT] = useState(template);
   const [view, setView] = useState('mobile');
+  const [previewSrc, setPreviewSrc] = useState('');
+  const [previewError, setPreviewError] = useState(false);
   const idx = TEMPLATES.findIndex((x) => x.id === t.id);
   const step = (d) => setT(TEMPLATES[(idx + d + TEMPLATES.length) % TEMPLATES.length]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPreviewSrc('');
+    setPreviewError(false);
+    if (!t?.demoUrl) return undefined;
+
+    // Old direct static path replaced by short-lived signed /api/preview token:
+    // src={t.demoUrl}
+    fetch(`${SITE_CONFIG.apiBaseUrl}/preview-token?id=${encodeURIComponent(t.id)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Preview unavailable'))))
+      .then((data) => {
+        if (!cancelled && data?.token) {
+          setPreviewSrc(`${SITE_CONFIG.apiBaseUrl}/preview?id=${encodeURIComponent(t.id)}&t=${encodeURIComponent(data.token)}`);
+        } else if (!cancelled && data?.url) {
+          setPreviewSrc(data.url);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewError(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [t?.id, t?.demoUrl]);
 
   useEffect(() => {
     const k = (e) => {
@@ -61,22 +90,28 @@ export default function FullScreenDemo({ template, onClose, onBuy }) {
 
       <div className="relative flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-8" style={{ background: `radial-gradient(80% 70% at 50% 30%, ${t.theme.bg}, #fbf8f3)` }}>
         {live && view === 'desktop' ? (
-          <iframe key={`d-${t.id}`} src={t.demoUrl} title={t.title} allow="autoplay" className="h-full w-full max-w-[1100px] rounded-[20px] border border-ink/10 bg-white shadow-lift" />
+          previewSrc ? (
+            <iframe key={`d-${t.id}`} src={previewSrc} title={t.title} allow="autoplay" className="h-full w-full max-w-[1100px] rounded-[20px] border border-ink/10 bg-white shadow-lift" />
+          ) : (
+            <div className="flex h-full w-full max-w-[1100px] items-center justify-center rounded-[20px] border border-ink/10 bg-white shadow-lift">
+              <TemplatePreview template={t} mode="auto" className="h-full max-h-[680px] aspect-[9/19.5]" />
+            </div>
+          )
         ) : (
           <motion.div key={t.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="relative h-full max-h-[780px]" style={{ aspectRatio: '9 / 19' }}>
             <div className="relative h-full rounded-[44px] bg-[#16110e] p-[9px] shadow-phone">
               <div className="absolute left-1/2 top-[14px] z-20 h-[22px] w-[90px] -translate-x-1/2 rounded-full bg-[#16110e]" />
               <div className="relative h-full overflow-hidden rounded-[36px]" style={{ background: t.theme.bg }}>
-                {live ? (
-                  <iframe key={`m-${t.id}`} src={t.demoUrl} title={t.title} allow="autoplay" className="h-full w-full border-0" />
+                {live && previewSrc ? (
+                  <iframe key={`m-${t.id}`} src={previewSrc} title={t.title} allow="autoplay" className="h-full w-full border-0" />
                 ) : (
                   <TemplatePreview template={t} mode="auto" className="h-full w-full" />
                 )}
               </div>
             </div>
-            {!live && (
+            {(!live || previewError) && (
               <p className="absolute -bottom-1 left-1/2 w-max -translate-x-1/2 translate-y-full rounded-full bg-white/90 px-4 py-1.5 text-[12px] font-semibold text-muted shadow-soft">
-                Interactive demo coming soon
+                {previewError ? 'Interactive preview offline' : 'Interactive demo coming soon'}
               </p>
             )}
           </motion.div>

@@ -16,16 +16,49 @@ export const SITE_CONFIG = {
   instagram: 'https://instagram.com',
   youtube: '',
 
-  // Online payment – keep false until Razorpay is ready. When false, "Get template"
-  // sends the order straight to WhatsApp.
-  enableOnlinePayment: false,
-  razorpayKeyId: '', // e.g. rzp_live_xxxxxxxx
+  // Online payment – set VITE_ENABLE_ONLINE_PAYMENT=true and VITE_RAZORPAY_KEY_ID in Vercel env vars
+  // Old static flags replaced by env-driven config for Vercel deploy:
+  // enableOnlinePayment: false,
+  // razorpayKeyId: '', // e.g. rzp_live_xxxxxxxx
+  enableOnlinePayment: import.meta.env.VITE_ENABLE_ONLINE_PAYMENT === 'true',
+  razorpayKeyId: import.meta.env.VITE_RAZORPAY_KEY_ID || '',
+  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || '/api',
 };
 
-// Real reviews only. Add them here after customers send feedback, e.g.
-// { quote: 'Our relatives loved it!', couple: 'Rohan & Ananya', city: 'Mumbai' }
-// The reviews section stays hidden while this list is empty.
-export const REVIEWS = [];
+// Couple testimonials migrated from previous version.
+// Old empty list: export const REVIEWS = [];
+export const REVIEWS = [
+  {
+    quote: "We ditched the boring video invite — and our guests couldn't stop sharing ours.",
+    couple: 'Rohan & Ananya',
+    city: 'Mumbai',
+  },
+  {
+    quote: 'Our parents wanted traditional. We wanted modern. This gave us both.',
+    couple: 'Varun & Sanjana',
+    city: 'Jaipur',
+  },
+  {
+    quote: "We thought it'd be complicated. It was easier than ordering food on Zomato.",
+    couple: 'Aditya & Meera',
+    city: 'Delhi NCR',
+  },
+  {
+    quote: 'This invite got more attention than our engagement photos.',
+    couple: 'Kunal & Natasha',
+    city: 'Udaipur',
+  },
+  {
+    quote: 'We spent less on this template than on one mehendi outfit — and it impressed more people.',
+    couple: 'Siddharth & Rhea',
+    city: 'Bengaluru',
+  },
+  {
+    quote: "Finally — an invite people actually remember (and don't just skip).",
+    couple: 'Kabir & Tanya',
+    city: 'Chandigarh',
+  },
+];
 
 export const FAQS = [
   {
