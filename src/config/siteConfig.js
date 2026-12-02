@@ -6,8 +6,9 @@ export const SITE_CONFIG = {
   tagline: 'Interactive wedding invitation websites',
   supportEmail: 'hello@kreativestudio.com',
 
-  // Your business WhatsApp number with country code, no + or spaces (e.g. 919876543210)
-  whatsappNumber: '919876543210',
+  // Business WhatsApp number (set VITE_WHATSAPP_NUMBER in .env / Vercel env vars, digits only e.g. 919876543210)
+  // Old hardcoded placeholder removed: whatsappNumber: '919876543210',
+  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[^0-9]/g, ''),
 
   // Old price: defaultPrice: '₹3,999',
   defaultPrice: '₹599',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -10,9 +10,11 @@ import Pricing from './components/Pricing';
 import Reviews from './components/Reviews';
 import FAQ from './components/FAQ';
 import Footer from './components/Footer';
-import TemplateProductPage from './components/TemplateProductPage';
-import FullScreenDemo from './components/FullScreenDemo';
-import CheckoutModal from './components/CheckoutModal';
+
+// Lazy-loaded interactive views so initial landing bundle stays small and fast
+const TemplateProductPage = lazy(() => import('./components/TemplateProductPage'));
+const FullScreenDemo = lazy(() => import('./components/FullScreenDemo'));
+const CheckoutModal = lazy(() => import('./components/CheckoutModal'));
 
 export default function App() {
   const [page, setPage] = useState(null); // template shown on its own page
@@ -36,7 +38,9 @@ export default function App() {
       <Navbar onHome={page ? goHome : null} />
       <main className="flex-1">
         {page ? (
-          <TemplateProductPage template={page} onBack={() => goHome('#templates')} onOpen={openPage} onDemo={setDemo} onBuy={setOrder} />
+          <Suspense fallback={<div className="wrap py-20 text-center text-sm text-muted">Loading template...</div>}>
+            <TemplateProductPage template={page} onBack={() => goHome('#templates')} onOpen={openPage} onDemo={setDemo} onBuy={setOrder} />
+          </Suspense>
         ) : (
           <>
             <Hero />
@@ -52,8 +56,10 @@ export default function App() {
       </main>
       <Footer onHome={page ? goHome : null} />
 
-      <AnimatePresence>{demo && <FullScreenDemo template={demo} onClose={() => setDemo(null)} onBuy={setOrder} />}</AnimatePresence>
-      <AnimatePresence>{order && <CheckoutModal template={order} onClose={() => setOrder(null)} />}</AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>{demo && <FullScreenDemo template={demo} onClose={() => setDemo(null)} onBuy={setOrder} />}</AnimatePresence>
+        <AnimatePresence>{order && <CheckoutModal template={order} onClose={() => setOrder(null)} />}</AnimatePresence>
+      </Suspense>
     </div>
   );
 }

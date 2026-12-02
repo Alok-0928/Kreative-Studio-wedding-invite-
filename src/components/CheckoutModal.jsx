@@ -18,7 +18,6 @@ export default function CheckoutModal({ template, onClose }) {
   const [date, setDate] = useState('');
   const [paidId, setPaidId] = useState('');
   const [orderId, setOrderId] = useState('');
-  const [waSent, setWaSent] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -30,10 +29,13 @@ export default function CheckoutModal({ template, onClose }) {
 
   const message = (pid = paidId, oid = orderId) =>
     pid
-      ? `Hi ${SITE_CONFIG.brandName}! 👋\n\nI've paid for the *${template.title}* wedding invite (${template.price}).\nOrder ID: ${oid || '—'}\nPayment ID: ${pid}\n\nName: ${name || '—'}\nWhatsApp: ${phone || '—'}\nWedding date: ${date || '—'}\n\nSending my details now.`
-      : `Hi ${SITE_CONFIG.brandName}! 👋\n\nI'd like the *${template.title}* wedding invite (${template.price}).\n\nName: ${name || '—'}\nWhatsApp: ${phone || '—'}\nWedding date: ${date || '—'}\n\nPlease share the next steps.`;
+      // Old emoji message replaced with clean ASCII-safe formatting:
+      // ? `Hi ${SITE_CONFIG.brandName}! 👋\n\nI've paid for the *${template.title}* wedding invite (${template.price}).\nOrder ID: ${oid || '—'}\nPayment ID: ${pid}\n\nName: ${name || '—'}\nWhatsApp: ${phone || '—'}\nWedding date: ${date || '—'}\n\nSending my details now.`
+      ? `Hello *${SITE_CONFIG.brandName}*,\n\nI have completed the payment for my wedding invitation website.\n\n*Order Summary*\n- Template: *${template.title}* (${template.price})\n- Order ID: ${oid || '-'}\n- Payment ID: ${pid}\n- Name: ${name || '-'}\n- WhatsApp: ${phone || '-'}\n- Wedding Date: ${date || 'To be shared'}\n\nSharing our wedding details below for customization:`
+      : `Hello *${SITE_CONFIG.brandName}*,\n\nI would like to order the *${template.title}* wedding invitation (${template.price}).\n\nName: ${name || '-'}\nWhatsApp: ${phone || '-'}\nWedding Date: ${date || 'To be shared'}`;
 
-  const openWhatsApp = () => window.open(waLink(message()), '_blank', 'noopener');
+  // Unused direct popup helper replaced by manual WhatsApp link on the verified card:
+  // const openWhatsApp = () => window.open(waLink(message()), '_blank', 'noopener');
 
   const payOnline = () => {
     setErrorMsg('');
@@ -102,10 +104,10 @@ export default function CheckoutModal({ template, onClose }) {
               }
               const pid = res.razorpay_payment_id || 'verified';
               const oid = res.razorpay_order_id || orderData.orderId;
-              setWaSent(Boolean(verifyData.whatsappSent));
+              if (oid) setOrderId(oid);
               setPaidId(pid);
-              // Auto-open WhatsApp chat with order & template details right after verified payment
-              window.open(waLink(message(pid, oid)), '_blank', 'noopener');
+              // Auto-popup removed; customer clicks the WhatsApp link on the popped confirmation card:
+              // window.open(waLink(message(pid, oid)), '_blank', 'noopener');
             } catch (err) {
               setErrorMsg(err.message || 'Verification failed. Contact support with your payment ID.');
             } finally {
@@ -134,7 +136,7 @@ export default function CheckoutModal({ template, onClose }) {
     s.onload = start;
     s.onerror = () => {
       setIsProcessing(false);
-      setErrorMsg('Unable to load Razorpay checkout. Please check your connection or use WhatsApp.');
+      setErrorMsg('Unable to load Razorpay checkout. Please check your connection and try again.');
     };
     document.body.appendChild(s);
   };
@@ -168,16 +170,19 @@ export default function CheckoutModal({ template, onClose }) {
                 <CheckCircle2 className="mx-auto h-12 w-12 text-sage" />
                 <h3 className="mt-4 font-serif text-[30px] text-ink">Payment verified</h3>
                 <p className="mt-2 text-[14.5px] text-muted">
-                  {waSent
-                    ? 'We have sent your order confirmation on WhatsApp! Tap below to share your wedding details — your invite will be ready within 12 hours.'
-                    : 'Thank you! Tap below to send your details on WhatsApp — your invite will be ready within 12 hours.'}
+                  Thank you! Click the WhatsApp link below to share your wedding details with our team — your invite will be ready within 12 hours.
                 </p>
                 <p className="mt-3 rounded-xl border border-ink/[.07] bg-white px-4 py-2 text-[12px] font-mono text-muted">
                   Order: {orderId || '—'} · Payment: {paidId}
                 </p>
-                <button onClick={openWhatsApp} className="btn mt-5 w-full bg-[#1fa855] text-white hover:bg-[#178a45]">
-                  <MessageCircle className="h-4 w-4" /> Send details on WhatsApp
-                </button>
+                <a
+                  href={waLink(message())}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn mt-5 w-full bg-[#1fa855] text-white hover:bg-[#178a45]"
+                >
+                  <MessageCircle className="h-4 w-4" /> Share details on WhatsApp →
+                </a>
               </div>
             ) : (
               <>
@@ -228,7 +233,7 @@ export default function CheckoutModal({ template, onClose }) {
                 )}
                 <p className="mt-4 text-center text-[12.5px] leading-relaxed text-muted">
                   {SITE_CONFIG.enableOnlinePayment && SITE_CONFIG.razorpayKeyId
-                    ? 'After payment, WhatsApp opens automatically with your order details. Your invite is ready within 12 hours.'
+                    ? 'After payment, a WhatsApp link appears right here so you can share your wedding details. Your invite is ready within 12 hours.'
                     : 'Online checkout is currently unavailable. Please email us to complete your order.'}
                 </p>
               </>

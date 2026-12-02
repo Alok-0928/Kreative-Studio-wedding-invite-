@@ -4,9 +4,9 @@ import {
   verifyRazorpayCheckoutSignature,
   verifyRazorpayPaymentAmountAndStatus,
 } from '../_lib/payment.js';
+import { applyRateLimitHeaders, enforceRateLimit } from '../_lib/rateLimit.js';
 import {
   applyCorsHeaders,
-  checkRateLimit,
   getClientIp,
   parseJsonBody,
   sanitizeText,
@@ -21,7 +21,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const ip = getClientIp(req);
-  const limit = checkRateLimit(`verify:${ip}`, { max: 30, windowMs: 15 * 60 * 1000 });
+  const limit = await enforceRateLimit(`verify:${ip}`, { max: 20, windowMs: 15 * 60 * 1000 });
+  applyRateLimitHeaders(res, limit);
   if (!limit.allowed) {
     return res.status(429).json({ error: 'Too many verification attempts. Please wait.' });
   }
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
       assertEnv(['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
     }
 
-    const body = await parseJsonBody(req);
+    const body = await parseJsonBody(req, 16 * 1024);
     const orderId = sanitizeText(body?.razorpay_order_id, 80);
     const paymentId = sanitizeText(body?.razorpay_payment_id, 80);
     const signature = sanitizeText(body?.razorpay_signature, 200);
@@ -73,9 +74,12 @@ export default async function handler(req, res) {
       templateId: result.order?.template_id || existingOrder.template_id,
       templateTitle: result.order?.template_title || existingOrder.template_title,
       alreadyProcessed: result.alreadyPaid,
-      whatsappSent: result.whatsappSent,
+      manualWhatsApp: true,
     });
   } catch (err) {
+    if (err?.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
     console.error('[payment-verify error]:', err?.message || err);
     return res.status(500).json({ error: 'Payment verification failed.' });
   }

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Eye, ShoppingBag } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
+import { prefetchPreviewUrl } from '../lib/previewCache';
 
 /* Compact 2-up card on phones, roomy card from tablet upwards. */
 export default function TemplateCard({ template, onOpen, onDemo, onBuy }) {
@@ -40,7 +41,12 @@ export default function TemplateCard({ template, onOpen, onDemo, onBuy }) {
 
         {/* phone: icon buttons */}
         <div className="mt-auto flex items-center gap-1.5 pt-2.5 sm:hidden">
-          <button onClick={() => onDemo(template)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 bg-white" aria-label={`Live demo of ${template.title}`}>
+          <button
+            onClick={() => onDemo(template)}
+            onTouchStart={() => template.demoUrl && prefetchPreviewUrl(template.id)}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 bg-white"
+            aria-label={`Live demo of ${template.title}`}
+          >
             <Eye className="h-4 w-4" />
           </button>
           <button onClick={() => onBuy(template)} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-ink text-[12px] font-bold text-white active:scale-[.97]">
@@ -49,7 +55,12 @@ export default function TemplateCard({ template, onOpen, onDemo, onBuy }) {
         </div>
         {/* tablet / desktop */}
         <div className="mt-auto hidden items-center gap-2 pt-4 sm:flex">
-          <button onClick={() => onDemo(template)} className="btn-light flex-1 !px-4 !py-2.5 text-[13px]">
+          <button
+            onClick={() => onDemo(template)}
+            onMouseEnter={() => template.demoUrl && prefetchPreviewUrl(template.id)}
+            onFocus={() => template.demoUrl && prefetchPreviewUrl(template.id)}
+            className="btn-light flex-1 !px-4 !py-2.5 text-[13px]"
+          >
             <Eye className="h-4 w-4" /> Live demo
           </button>
           <button onClick={() => onBuy(template)} className="btn-dark flex-1 !px-4 !py-2.5 text-[13px]">

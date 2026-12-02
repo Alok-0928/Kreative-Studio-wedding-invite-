@@ -4,6 +4,15 @@
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+  html, body, * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
   html, body { overflow-x: hidden; max-width: 100%; }
   body {
     @apply bg-ivory text-ink font-sans antialiased;
@@ -31,5 +40,7 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
+/* Old visible 8px scrollbar hidden globally above:
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #d9cfc4; border-radius: 999px; }
+*/

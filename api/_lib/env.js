@@ -63,7 +63,8 @@ export function getEnv() {
       process.env.META_WA_ORDER_TEMPLATE_NAME || 'kreativestudio_order_confirmed',
     META_WA_ADMIN_TEMPLATE_NAME:
       process.env.META_WA_ADMIN_TEMPLATE_NAME || 'kreativestudio_new_order_alert',
-    ADMIN_WA_PHONE: process.env.ADMIN_WA_PHONE || '919876543210',
+    // Hardcoded placeholder removed: ADMIN_WA_PHONE: process.env.ADMIN_WA_PHONE || '919876543210',
+    ADMIN_WA_PHONE: process.env.ADMIN_WA_PHONE || '',
     META_WA_TEMPLATE_LANG: process.env.META_WA_TEMPLATE_LANG || 'en',
     META_WA_WEBHOOK_VERIFY_TOKEN: process.env.META_WA_WEBHOOK_VERIFY_TOKEN || '',
     META_APP_SECRET: process.env.META_APP_SECRET || '',
