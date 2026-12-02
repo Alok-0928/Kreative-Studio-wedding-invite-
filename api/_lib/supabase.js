@@ -48,6 +48,14 @@ async function supabaseFetch(path, { method = 'GET', body, headers = {} } = {}, 
   return data;
 }
 
+export async function supabaseRpc(fnName, params = {}, fetchImpl = fetch) {
+  return supabaseFetch(
+    `rpc/${encodeURIComponent(fnName)}`,
+    { method: 'POST', body: params },
+    fetchImpl
+  );
+}
+
 /** Creates an order record in status='created'. */
 export async function createOrderRecord(order, fetchImpl = fetch) {
   const now = new Date().toISOString();

@@ -5,10 +5,11 @@ import {
   markOrderPaidOnce,
   updateOrderWhatsAppStatus,
 } from './supabase.js';
-import {
-  sendAdminOrderAlertWhatsApp,
-  sendOrderConfirmationWhatsApp,
-} from './whatsapp.js';
+// Meta Cloud API automation eliminated per flow; customer shares details manually via WhatsApp link after payment.
+// import {
+//   sendAdminOrderAlertWhatsApp,
+//   sendOrderConfirmationWhatsApp,
+// } from './whatsapp.js';
 
 export function razorpayBasicAuthHeader(keyId, keySecret) {
   return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
@@ -134,41 +135,18 @@ export async function fulfillPaidOrder(
       found: true,
       alreadyPaid: true,
       order: latest || order,
-      whatsappSent: latest?.wa_status === 'sent' || latest?.wa_status === 'simulated',
+      manualWhatsApp: true,
     };
   }
 
-  const [waResult, adminWaResult] = await Promise.all([
-    sendOrderConfirmationWhatsApp(
-      {
-        toPhone: order.customer_phone,
-        customerName: order.customer_name,
-        templateTitle: order.template_title,
-        orderId: order.razorpay_order_id,
-        weddingDate: order.wedding_date,
-      },
-      fetchImpl
-    ),
-    sendAdminOrderAlertWhatsApp(
-      {
-        orderId: order.razorpay_order_id,
-        paymentId: razorpay_payment_id,
-        templateTitle: order.template_title,
-        amountPaise: order.amount_paise,
-        customerName: order.customer_name,
-        customerPhone: order.customer_phone,
-        weddingDate: order.wedding_date,
-      },
-      fetchImpl
-    ),
-  ]);
-
+  // Old Meta WhatsApp Cloud API auto-dispatch (eliminated — replaced by manual post-payment WhatsApp card link):
+  // const [waResult, adminWaResult] = await Promise.all([...]);
   await updateOrderWhatsAppStatus(
     order.razorpay_order_id,
     {
-      wa_status: waResult.success ? (waResult.simulated ? 'simulated' : 'sent') : 'failed',
-      wa_message_id: waResult.messageId || null,
-      wa_error: waResult.error || null,
+      wa_status: 'manual',
+      wa_message_id: null,
+      wa_error: null,
     },
     fetchImpl
   );
@@ -177,8 +155,6 @@ export async function fulfillPaidOrder(
     found: true,
     alreadyPaid: false,
     order,
-    whatsappSent: waResult.success,
-    adminWhatsappSent: adminWaResult.success,
-    whatsappSimulated: Boolean(waResult.simulated),
+    manualWhatsApp: true,
   };
 }

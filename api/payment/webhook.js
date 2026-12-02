@@ -69,9 +69,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       received: true,
       fulfilled: !result.alreadyPaid,
-      whatsappSent: result.whatsappSent,
+      manualWhatsApp: true,
     });
   } catch (err) {
+    if (err?.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
     console.error('[razorpay-webhook error]:', err?.message || err);
     return res.status(500).json({ error: 'Webhook processing error' });
   }

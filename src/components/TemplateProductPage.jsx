@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Eye, Link2, ShoppingBag } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
 import TemplateCard from './TemplateCard';
 import { TEMPLATES } from '../data/templates';
+import { prefetchPreviewUrl } from '../lib/previewCache';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -35,7 +36,12 @@ export default function TemplateProductPage({ template: t, onBack, onOpen, onDem
             <div className="w-[240px] rounded-[38px] bg-[#16110e] p-[8px] shadow-phone sm:w-[280px]">
               <TemplatePreview template={t} mode="auto" className="aspect-[9/19.5] w-full rounded-[31px]" />
             </div>
-            <button onClick={() => onDemo(t)} className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-[13px] font-bold text-ink shadow-lift">
+            <button
+              onClick={() => onDemo(t)}
+              onMouseEnter={() => t.demoUrl && prefetchPreviewUrl(t.id)}
+              onFocus={() => t.demoUrl && prefetchPreviewUrl(t.id)}
+              className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-[13px] font-bold text-ink shadow-lift"
+            >
               <Eye className="h-4 w-4" /> Open live demo
             </button>
           </motion.div>
@@ -55,7 +61,14 @@ export default function TemplateProductPage({ template: t, onBack, onOpen, onDem
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button onClick={() => onBuy(t)} className="btn-dark flex-1"><ShoppingBag className="h-4 w-4" /> Get this template</button>
-              <button onClick={() => onDemo(t)} className="btn-light flex-1"><Eye className="h-4 w-4" /> Live demo</button>
+              <button
+                onClick={() => onDemo(t)}
+                onMouseEnter={() => t.demoUrl && prefetchPreviewUrl(t.id)}
+                onFocus={() => t.demoUrl && prefetchPreviewUrl(t.id)}
+                className="btn-light flex-1"
+              >
+                <Eye className="h-4 w-4" /> Live demo
+              </button>
             </div>
 
             <ul className="mt-8 grid gap-3 border-t border-ink/[.07] pt-6 sm:grid-cols-2">

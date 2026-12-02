@@ -1,9 +1,9 @@
 import { assertEnv, getEnv } from '../_lib/env.js';
 import { getCatalogTemplate } from '../_lib/catalog.js';
 import { createRazorpayOrder } from '../_lib/payment.js';
+import { applyRateLimitHeaders, enforceRateLimit } from '../_lib/rateLimit.js';
 import {
   applyCorsHeaders,
-  checkRateLimit,
   getClientIp,
   isValidNormalizedPhone,
   normalizePhoneNumber,
@@ -20,8 +20,12 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const ip = getClientIp(req);
-  const limit = checkRateLimit(`create-order:${ip}`, { max: 20, windowMs: 15 * 60 * 1000 });
-  if (!limit.allowed) {
+  const ipLimit = await enforceRateLimit(`create-order:ip:${ip}`, {
+    max: 15,
+    windowMs: 15 * 60 * 1000,
+  });
+  applyRateLimitHeaders(res, ipLimit);
+  if (!ipLimit.allowed) {
     return res.status(429).json({ error: 'Too many order requests. Please wait a few minutes.' });
   }
 
@@ -31,7 +35,7 @@ export default async function handler(req, res) {
       assertEnv(['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']);
     }
 
-    const body = await parseJsonBody(req);
+    const body = await parseJsonBody(req, 16 * 1024);
     const template = getCatalogTemplate(body?.templateId);
     if (!template) {
       return res.status(400).json({ error: 'Invalid or unknown template selected.' });
@@ -45,6 +49,16 @@ export default async function handler(req, res) {
     const customerPhone = normalizePhoneNumber(String(body?.customerPhone || ''));
     if (!isValidNormalizedPhone(customerPhone)) {
       return res.status(400).json({ error: 'Please enter a valid 10-digit WhatsApp number.' });
+    }
+
+    // Secondary per-phone bucket prevents proxy-rotating bots from spamming one phone number
+    const phoneLimit = await enforceRateLimit(`create-order:phone:${customerPhone}`, {
+      max: 5,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!phoneLimit.allowed) {
+      applyRateLimitHeaders(res, phoneLimit);
+      return res.status(429).json({ error: 'Too many attempts for this phone number. Please wait before retrying.' });
     }
 
     const weddingDate = sanitizeText(body?.weddingDate, 32);
@@ -83,6 +97,9 @@ export default async function handler(req, res) {
       templateTitle: template.title,
     });
   } catch (err) {
+    if (err?.status) {
+      return res.status(err.status).json({ error: err.message });
+    }
     console.error('[create-order error]:', err?.message || err);
     return res.status(500).json({ error: 'Unable to initiate payment order right now.' });
   }

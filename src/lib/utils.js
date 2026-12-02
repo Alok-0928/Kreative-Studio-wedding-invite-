@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { SITE_CONFIG } from '../config/siteConfig';
 
-/** wa.me link with a pre-filled message */
-export const waLink = (text) =>
-  `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+/** wa.me link with a pre-filled message (uses VITE_WHATSAPP_NUMBER when set) */
+export const waLink = (text) => {
+  const num = String(SITE_CONFIG.whatsappNumber || '').replace(/[^0-9]/g, '');
+  return num
+    ? `https://wa.me/${num}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+};
 
 /** true when a hex colour is dark (used to pick readable text colours) */
 export const isDarkHex = (hex = '#ffffff') => {

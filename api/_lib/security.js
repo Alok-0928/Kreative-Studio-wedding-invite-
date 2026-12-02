@@ -1,7 +1,13 @@
 import crypto from 'crypto';
 import { getEnv } from './env.js';
+import { checkMemoryRateLimit } from './rateLimit.js';
 
-const rateLimitStore = new Map();
+export class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
 
 /** Constant-time string comparison using SHA-256 digests to prevent length/timing leaks. */
 export function timingSafeEqualStr(a, b) {
@@ -86,27 +92,47 @@ export function escapeHtml(str) {
 }
 
 export function getClientIp(req) {
+  // Prefer Vercel edge-populated non-spoofable client IP headers before generic X-Forwarded-For
+  const vercelXff = req.headers?.['x-vercel-forwarded-for'];
+  if (typeof vercelXff === 'string' && vercelXff.length > 0) {
+    return vercelXff.split(',')[0].trim();
+  }
+  const realIp = req.headers?.['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.length > 0) {
+    return realIp.trim();
+  }
   const xff = req.headers?.['x-forwarded-for'];
   if (typeof xff === 'string' && xff.length > 0) {
     return xff.split(',')[0].trim();
   }
-  return req.headers?.['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+  return req.socket?.remoteAddress || 'unknown';
 }
 
 /**
- * In-memory per-instance sliding-window rate limiter (pair with Vercel WAF in production).
+ * Synchronous in-memory helper retained for backwards compatibility (delegates to rateLimit.js).
  */
-export function checkRateLimit(key, { max = 30, windowMs = 15 * 60 * 1000 } = {}) {
-  const now = Date.now();
-  const windowStart = now - windowMs;
-  const timestamps = (rateLimitStore.get(key) || []).filter((ts) => ts > windowStart);
-  if (timestamps.length >= max) {
-    rateLimitStore.set(key, timestamps);
-    return { allowed: false, remaining: 0 };
+export function checkRateLimit(key, opts) {
+  return checkMemoryRateLimit(key, opts);
+}
+
+/**
+ * Validates URL length, Content-Type (for JSON POST), and Content-Length before body parsing.
+ */
+export function assertRequestGuards(req, { requireJson = false, maxBytes = 16 * 1024 } = {}) {
+  const url = String(req.url || '');
+  if (url.length > 1024) {
+    throw new HttpError(414, 'Request URI too long');
   }
-  timestamps.push(now);
-  rateLimitStore.set(key, timestamps);
-  return { allowed: true, remaining: max - timestamps.length };
+  if (requireJson) {
+    const ct = String(req.headers?.['content-type'] || '').toLowerCase();
+    if (ct && !ct.includes('application/json')) {
+      throw new HttpError(415, 'Content-Type must be application/json');
+    }
+  }
+  const contentLen = Number(req.headers?.['content-length'] || 0);
+  if (Number.isFinite(contentLen) && contentLen > maxBytes) {
+    throw new HttpError(413, 'Request payload exceeds maximum allowed size');
+  }
 }
 
 /**
@@ -137,8 +163,15 @@ export function applyCorsHeaders(req, res, { allowMethods = 'GET,POST,OPTIONS' }
 
 /** Reads raw request Buffer (used for webhook HMAC verification). */
 export async function readRawBody(req, maxBytes = 1024 * 1024) {
-  if (Buffer.isBuffer(req.body)) return req.body;
-  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
+  if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > maxBytes) throw new HttpError(413, 'Request payload exceeds maximum allowed size');
+    return req.body;
+  }
+  if (typeof req.body === 'string') {
+    const buf = Buffer.from(req.body, 'utf8');
+    if (buf.length > maxBytes) throw new HttpError(413, 'Request payload exceeds maximum allowed size');
+    return buf;
+  }
 
   const chunks = [];
   let total = 0;
@@ -146,22 +179,31 @@ export async function readRawBody(req, maxBytes = 1024 * 1024) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buf.length;
     if (total > maxBytes) {
-      throw new Error('Request payload exceeds maximum allowed size');
+      throw new HttpError(413, 'Request payload exceeds maximum allowed size');
     }
     chunks.push(buf);
   }
   if (chunks.length > 0) return Buffer.concat(chunks);
   if (req.body && typeof req.body === 'object') {
-    return Buffer.from(JSON.stringify(req.body), 'utf8');
+    const buf = Buffer.from(JSON.stringify(req.body), 'utf8');
+    if (buf.length > maxBytes) throw new HttpError(413, 'Request payload exceeds maximum allowed size');
+    return buf;
   }
   return Buffer.alloc(0);
 }
 
-export async function parseJsonBody(req) {
+export async function parseJsonBody(req, maxBytes = 16 * 1024) {
+  assertRequestGuards(req, { requireJson: true, maxBytes });
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    const size = Buffer.byteLength(JSON.stringify(req.body), 'utf8');
+    if (size > maxBytes) throw new HttpError(413, 'Request payload exceeds maximum allowed size');
     return req.body;
   }
-  const raw = await readRawBody(req);
+  const raw = await readRawBody(req, maxBytes);
   if (!raw.length) return {};
-  return JSON.parse(raw.toString('utf8'));
+  try {
+    return JSON.parse(raw.toString('utf8'));
+  } catch {
+    throw new HttpError(400, 'Malformed JSON request body');
+  }
 }
