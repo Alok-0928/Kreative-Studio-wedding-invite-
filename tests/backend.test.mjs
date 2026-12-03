@@ -294,6 +294,19 @@ test('anti-spoof getClientIp, payload limits (413/414/415), and phone normalizat
   });
   assert.equal(ip, '203.0.113.9');
 
+  const prevOrigins = process.env.ALLOWED_ORIGINS;
+  const prevProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  try {
+    process.env.ALLOWED_ORIGINS = 'https://invites.kreativstudio.in/';
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'kreative-studio.vercel.app';
+    const envCfg = getEnv();
+    assert.ok(envCfg.ALLOWED_ORIGINS.includes('https://invites.kreativstudio.in'));
+    assert.ok(envCfg.ALLOWED_ORIGINS.includes('https://kreative-studio.vercel.app'));
+  } finally {
+    process.env.ALLOWED_ORIGINS = prevOrigins;
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProdUrl;
+  }
+
   assert.throws(
     () => assertRequestGuards({ url: '/api/' + 'a'.repeat(1100), headers: {} }),
     (e) => e.status === 414
