@@ -5,6 +5,7 @@ import { applyRateLimitHeaders, enforceRateLimit } from '../_lib/rateLimit.js';
 import {
   applyCorsHeaders,
   getClientIp,
+  isValidCustomerName,
   isValidNormalizedPhone,
   normalizePhoneNumber,
   parseJsonBody,
@@ -42,13 +43,13 @@ export default async function handler(req, res) {
     }
 
     const customerName = sanitizeText(body?.customerName, 80);
-    if (!customerName || customerName.length < 2) {
-      return res.status(400).json({ error: 'Please enter your full name.' });
+    if (!isValidCustomerName(customerName)) {
+      return res.status(400).json({ error: 'Please enter a valid full name (letters only, min 2 characters).' });
     }
 
     const customerPhone = normalizePhoneNumber(String(body?.customerPhone || ''));
     if (!isValidNormalizedPhone(customerPhone)) {
-      return res.status(400).json({ error: 'Please enter a valid 10-digit WhatsApp number.' });
+      return res.status(400).json({ error: 'Please enter a valid 10-digit WhatsApp mobile number.' });
     }
 
     // Secondary per-phone bucket prevents proxy-rotating bots from spamming one phone number
