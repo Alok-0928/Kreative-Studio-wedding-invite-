@@ -31,7 +31,7 @@ export default function CheckoutModal({ template, onClose }) {
     pid
       // Old emoji message replaced with clean ASCII-safe formatting:
       // ? `Hi ${SITE_CONFIG.brandName}! 👋\n\nI've paid for the *${template.title}* wedding invite (${template.price}).\nOrder ID: ${oid || '—'}\nPayment ID: ${pid}\n\nName: ${name || '—'}\nWhatsApp: ${phone || '—'}\nWedding date: ${date || '—'}\n\nSending my details now.`
-      ? `Hello *${SITE_CONFIG.brandName}*,\n\nI have completed the payment for my wedding invitation website.\n\n*Order Summary*\n- Template: *${template.title}* (${template.price})\n- Order ID: ${oid || '-'}\n- Payment ID: ${pid}\n- Name: ${name || '-'}\n- WhatsApp: ${phone || '-'}\n- Wedding Date: ${date || 'To be shared'}\n\nSharing our wedding details below for customization:`
+      ? `Hello *${SITE_CONFIG.brandName}*,\n\nI have completed the payment for my wedding invitation website.\n\n*Order Summary*\n- Template: *${template.title}* (${template.price})\n- Order ID: ${oid || '-'}\n- Payment ID: ${pid}\n- Name: ${name || '-'}\n- WhatsApp: ${phone || '-'}\n- Wedding Date: ${date || 'To be shared'}\n\nPlease share the next steps so I can send our wedding details.`
       : `Hello *${SITE_CONFIG.brandName}*,\n\nI would like to order the *${template.title}* wedding invitation (${template.price}).\n\nName: ${name || '-'}\nWhatsApp: ${phone || '-'}\nWedding Date: ${date || 'To be shared'}`;
 
   // Unused direct popup helper replaced by manual WhatsApp link on the verified card:

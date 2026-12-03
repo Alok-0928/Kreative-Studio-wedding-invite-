@@ -11,13 +11,20 @@ const WEAK_SECRETS = new Set([
   'default',
 ]);
 
-function normalizeSupabaseUrl(raw) {
+function normalizeOrigin(raw) {
   if (!raw || typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   try {
     return new URL(trimmed).origin;
   } catch {
     return trimmed.replace(/\/+$/, '');
+  }
+}
+
+function addOrigin(list, raw) {
+  const clean = normalizeOrigin(raw);
+  if (clean && !list.includes(clean)) {
+    list.push(clean);
   }
 }
 
@@ -28,6 +35,12 @@ export function isProduction() {
 export function getEnv() {
   const prod = isProduction();
   const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : '';
+  const vercelBranchUrl = process.env.VERCEL_BRANCH_URL
+    ? `https://${process.env.VERCEL_BRANCH_URL}`
+    : '';
 
   const env = {
     NODE_ENV: process.env.NODE_ENV || 'development',
@@ -35,11 +48,12 @@ export function getEnv() {
     IS_PRODUCTION: prod,
 
     // Allowed origins for CORS and iframe frame-ancestors
-    ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    CLIENT_URL: process.env.CLIENT_URL || vercelUrl || 'http://localhost:3000',
+    ALLOWED_ORIGINS: [],
+    CLIENT_URL:
+      normalizeOrigin(process.env.CLIENT_URL) ||
+      vercelProdUrl ||
+      vercelUrl ||
+      'http://localhost:3000',
 
     // Razorpay
     RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || '',
@@ -47,7 +61,7 @@ export function getEnv() {
     RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || '',
 
     // Supabase (Server-only service role / secret key)
-    SUPABASE_URL: normalizeSupabaseUrl(process.env.SUPABASE_URL),
+    SUPABASE_URL: normalizeOrigin(process.env.SUPABASE_URL),
     SUPABASE_SERVICE_ROLE_KEY: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
 
     // Signed Preview Token
@@ -72,12 +86,13 @@ export function getEnv() {
       process.env.META_WA_MOCK_MODE === 'true' || !process.env.META_WA_ACCESS_TOKEN,
   };
 
-  if (vercelUrl && !env.ALLOWED_ORIGINS.includes(vercelUrl)) {
-    env.ALLOWED_ORIGINS.push(vercelUrl);
+  for (const raw of (process.env.ALLOWED_ORIGINS || '').split(',')) {
+    addOrigin(env.ALLOWED_ORIGINS, raw);
   }
-  if (env.CLIENT_URL && !env.ALLOWED_ORIGINS.includes(env.CLIENT_URL)) {
-    env.ALLOWED_ORIGINS.push(env.CLIENT_URL);
-  }
+  addOrigin(env.ALLOWED_ORIGINS, vercelUrl);
+  addOrigin(env.ALLOWED_ORIGINS, vercelProdUrl);
+  addOrigin(env.ALLOWED_ORIGINS, vercelBranchUrl);
+  addOrigin(env.ALLOWED_ORIGINS, env.CLIENT_URL);
   if (!prod) {
     for (const local of [
       'http://localhost:3000',
