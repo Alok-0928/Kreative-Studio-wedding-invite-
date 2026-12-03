@@ -4,7 +4,44 @@ import { CheckCircle2, CreditCard, MessageCircle, X } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
 import DatePickerField from './DatePickerField';
 import { SITE_CONFIG } from '../config/siteConfig';
+import { trackContact, trackLead, trackPurchase } from '../lib/metaPixel';
 import { useLockScroll, waLink } from '../lib/utils';
+
+function validateName(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return 'Please enter your full name.';
+  const letters = (trimmed.match(/[a-zA-Z\u0900-\u097F]/g) || []).length;
+  if (letters < 2 || !/^[a-zA-Z\u0900-\u097F\s&.'-]+$/.test(trimmed)) {
+    return 'Enter a valid name (letters only, min 2 characters).';
+  }
+  if (trimmed.length > 80) return 'Name must be 80 characters or fewer.';
+  return '';
+}
+
+function validatePhone(raw) {
+  let digits = String(raw || '').replace(/[^0-9]/g, '').replace(/^0+/, '');
+  if (!digits) return 'Please enter your WhatsApp mobile number.';
+  if (digits.length === 10) {
+    if (!/^[6-9][0-9]{9}$/.test(digits)) {
+      return 'Enter a valid 10-digit Indian mobile number starting with 6-9.';
+    }
+    if (/^(\d)\1{9}$/.test(digits)) {
+      return 'Please enter a real WhatsApp mobile number.';
+    }
+    return '';
+  }
+  if (digits.startsWith('91') && digits.length === 12) {
+    const local = digits.slice(2);
+    if (!/^[6-9][0-9]{9}$/.test(local) || /^(\d)\1{9}$/.test(local)) {
+      return 'Enter a valid 10-digit Indian WhatsApp number.';
+    }
+    return '';
+  }
+  if (digits.length < 11 || digits.length > 15 || /^(\d)\1{7,}$/.test(digits)) {
+    return 'Enter a valid WhatsApp number with country code (10-15 digits).';
+  }
+  return '';
+}
 
 /*
   Order flow
@@ -19,6 +56,7 @@ export default function CheckoutModal({ template, onClose }) {
   const [paidId, setPaidId] = useState('');
   const [orderId, setOrderId] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '' });
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -39,15 +77,13 @@ export default function CheckoutModal({ template, onClose }) {
 
   const payOnline = () => {
     setErrorMsg('');
-    const cleanDigits = phone.replace(/[^0-9]/g, '');
-    if (!name.trim()) {
-      setErrorMsg('Please enter your name.');
+    const nameErr = validateName(name);
+    const phoneErr = validatePhone(phone);
+    setFieldErrors({ name: nameErr, phone: phoneErr });
+    if (nameErr || phoneErr) {
       return;
     }
-    if (cleanDigits.length < 10 || cleanDigits.length > 15) {
-      setErrorMsg('Please enter a valid 10-digit WhatsApp number.');
-      return;
-    }
+    const cleanDigits = phone.replace(/[^0-9]/g, '').replace(/^0+/, '');
 
     setIsProcessing(true);
 
@@ -71,6 +107,7 @@ export default function CheckoutModal({ template, onClose }) {
           throw new Error(orderData.error || 'Could not initiate payment order.');
         }
 
+        trackLead(template);
         setOrderId(orderData.orderId);
 
         const rzp = new window.Razorpay({
@@ -105,6 +142,7 @@ export default function CheckoutModal({ template, onClose }) {
               const pid = res.razorpay_payment_id || 'verified';
               const oid = res.razorpay_order_id || orderData.orderId;
               if (oid) setOrderId(oid);
+              trackPurchase(template, oid);
               setPaidId(pid);
               // Auto-popup removed; customer clicks the WhatsApp link on the popped confirmation card:
               // window.open(waLink(message(pid, oid)), '_blank', 'noopener');
@@ -179,6 +217,7 @@ export default function CheckoutModal({ template, onClose }) {
                   href={waLink(message())}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackContact(template)}
                   className="btn mt-5 w-full bg-[#1fa855] text-white hover:bg-[#178a45]"
                 >
                   <MessageCircle className="h-4 w-4" /> Share details on WhatsApp →
@@ -198,11 +237,51 @@ export default function CheckoutModal({ template, onClose }) {
                 <div className="mt-6 grid gap-3">
                   <label className="block">
                     <span className="text-[13px] font-bold text-ink">Your name</span>
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Priya Sharma" className="mt-1.5 w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] outline-none transition focus:border-maroon/50 focus:ring-4 focus:ring-maroon/10" />
+                    <input
+                      value={name}
+                      maxLength={80}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setName(val);
+                        if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: validateName(val) }));
+                      }}
+                      onBlur={() => setFieldErrors((p) => ({ ...p, name: validateName(name) }))}
+                      placeholder="e.g. Priya Sharma"
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-[15px] outline-none transition focus:ring-4 ${
+                        fieldErrors.name
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10'
+                          : 'border-ink/10 focus:border-maroon/50 focus:ring-maroon/10'
+                      }`}
+                    />
+                    {fieldErrors.name && (
+                      <span className="mt-1 block text-[12px] font-medium text-red-600">{fieldErrors.name}</span>
+                    )}
                   </label>
                   <label className="block">
                     <span className="text-[13px] font-bold text-ink">WhatsApp number</span>
-                    <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. +91 98765 43210" className="mt-1.5 w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-[15px] outline-none transition focus:border-maroon/50 focus:ring-4 focus:ring-maroon/10" />
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      maxLength={18}
+                      value={phone}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^0-9+\-\s()]/g, '');
+                        setPhone(val);
+                        if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: validatePhone(val) }));
+                      }}
+                      onBlur={() => setFieldErrors((p) => ({ ...p, phone: validatePhone(phone) }))}
+                      placeholder="e.g. +91 98765 43210"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-3 text-[15px] outline-none transition focus:ring-4 ${
+                        fieldErrors.phone
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-500/10'
+                          : 'border-ink/10 focus:border-maroon/50 focus:ring-maroon/10'
+                      }`}
+                    />
+                    {fieldErrors.phone && (
+                      <span className="mt-1 block text-[12px] font-medium text-red-600">{fieldErrors.phone}</span>
+                    )}
                   </label>
                   <div className="block">
                     <span className="text-[13px] font-bold text-ink">Wedding date <span className="font-normal text-muted">(optional)</span></span>

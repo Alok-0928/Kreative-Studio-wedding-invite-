@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Monitor, ShoppingBag, Smartphone,
 import TemplatePreview from './TemplatePreview';
 import { TEMPLATES } from '../data/templates';
 import { getPreviewUrl, prefetchPreviewUrl } from '../lib/previewCache';
+import { trackDemoView } from '../lib/metaPixel';
 import { useLockScroll } from '../lib/utils';
 
 /*
@@ -28,6 +29,7 @@ export default function FullScreenDemo({ template, onClose, onBuy }) {
     setPreviewError(false);
     if (!t?.demoUrl) return undefined;
 
+    trackDemoView(t);
     getPreviewUrl(t.id)
       .then((url) => {
         if (!cancelled) setPreviewSrc(url);

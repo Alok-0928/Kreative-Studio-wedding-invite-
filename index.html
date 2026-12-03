@@ -12,6 +12,55 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://checkout.razorpay.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Meta Pixel Code -->
+    <script type="module">
+      const pid = String(import.meta.env.VITE_META_PIXEL_ID || '').replace(/[^0-9]/g, '');
+      if (!/^[0-9]{10,20}$/.test(pid)) {
+        window.trackDemoView = function () {};
+        window.trackContact = function () {};
+        window.trackLead = function () {};
+        window.trackPurchase = function () {};
+      } else {
+        !function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', pid);
+        window.fbq('track', 'PageView');
+        window.trackDemoView = function (params) {
+          try { window.fbq('track', 'ViewContent', params); } catch {}
+        };
+        window.trackContact = function (params) {
+          try { window.fbq('track', 'Contact', params); } catch {}
+        };
+        window.trackLead = function (params) {
+          try { window.fbq('track', 'Lead', params); } catch {}
+        };
+        window.trackPurchase = function (amount, params) {
+          try {
+            window.fbq(
+              'track',
+              'Purchase',
+              Object.assign({ value: Number(amount) || 0, currency: 'INR' }, params || {})
+            );
+          } catch {}
+        };
+      }
+    </script>
+    <!-- End Meta Pixel Code -->
   </head>
   <body>
     <div id="root"></div>

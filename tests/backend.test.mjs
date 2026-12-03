@@ -18,6 +18,8 @@ import {
   createSignedToken,
   getClientIp,
   hmacSha256Hex,
+  isValidCustomerName,
+  isValidNormalizedPhone,
   normalizePhoneNumber,
   parseJsonBody,
   verifySignedToken,
@@ -151,7 +153,8 @@ test('preview-token and preview endpoints enforce CORS, token validity, and fram
     newPreviewRes
   );
   assert.equal(newPreviewRes.statusCode, 200);
-  assert.match(String(newPreviewRes.body), /ks-wm-pill/);
+  assert.match(String(newPreviewRes.body), /__ksw/);
+  assert.match(String(newPreviewRes.body), /__kst/);
   assert.match(String(newPreviewRes.body), /Nikhil &amp; Manvi/);
 });
 
@@ -283,8 +286,15 @@ test('distributed rate limiter enforces caps, Retry-After headers, and Supabase 
   }
 });
 
-test('anti-spoof getClientIp, payload limits (413/414/415), and phone normalization', async () => {
+test('anti-spoof getClientIp, payload limits (413/414/415), and name/phone validation', async () => {
   assert.equal(normalizePhoneNumber('+91 98765-43210'), '919876543210');
+  assert.equal(isValidNormalizedPhone('919876543210'), true);
+  assert.equal(isValidNormalizedPhone('919999999999'), false);
+  assert.equal(isValidNormalizedPhone('915123456789'), false);
+  assert.equal(isValidCustomerName('Priya Sharma'), true);
+  assert.equal(isValidCustomerName('Aarav & Diya'), true);
+  assert.equal(isValidCustomerName('12345'), false);
+  assert.equal(isValidCustomerName('!@#'), false);
 
   const ip = getClientIp({
     headers: {

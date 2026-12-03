@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Check, Eye, Link2, ShoppingBag } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
 import TemplateCard from './TemplateCard';
 import { TEMPLATES } from '../data/templates';
 import { prefetchPreviewUrl } from '../lib/previewCache';
+import { trackDemoView } from '../lib/metaPixel';
 
 const ease = [0.22, 1, 0.36, 1];
 
 export default function TemplateProductPage({ template: t, onBack, onOpen, onDemo, onBuy }) {
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    trackDemoView(t);
+  }, [t?.id]);
   const more = TEMPLATES.filter((x) => x.id !== t.id && x.category === t.category).concat(TEMPLATES.filter((x) => x.category !== t.category)).slice(0, 4);
 
   const share = async () => {

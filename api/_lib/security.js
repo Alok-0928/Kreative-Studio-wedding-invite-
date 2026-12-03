@@ -74,7 +74,26 @@ export function normalizePhoneNumber(phone) {
 }
 
 export function isValidNormalizedPhone(digits) {
-  return typeof digits === 'string' && /^[1-9][0-9]{9,14}$/.test(digits);
+  if (typeof digits !== 'string' || !/^[1-9][0-9]{10,14}$/.test(digits)) {
+    return false;
+  }
+  // Reject repeated dummy digits (e.g. 919999999999 or 910000000000)
+  const local = digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits;
+  if (/^(\d)\1{7,}$/.test(local)) return false;
+  // Indian 10-digit mobiles must start with 6-9
+  if (digits.startsWith('91') && digits.length === 12 && !/^[6-9][0-9]{9}$/.test(local)) {
+    return false;
+  }
+  return true;
+}
+
+export function isValidCustomerName(name) {
+  if (typeof name !== 'string') return false;
+  const trimmed = name.trim();
+  if (trimmed.length < 2 || trimmed.length > 80) return false;
+  // Require at least 2 letters and only letters, spaces, &, ., ', -
+  const letters = (trimmed.match(/\p{L}/gu) || []).length;
+  return letters >= 2 && /^[\p{L}\s&.'-]+$/u.test(trimmed);
 }
 
 export function sanitizeText(value, maxLen = 120) {
