@@ -20,6 +20,7 @@
         window.trackDemoView = function () {};
         window.trackContact = function () {};
         window.trackLead = function () {};
+        window.trackInitiateCheckout = function () {};
         window.trackPurchase = function () {};
       } else {
         !function (f, b, e, v, n, t, s) {
@@ -49,13 +50,17 @@
         window.trackLead = function (params) {
           try { window.fbq('track', 'Lead', params); } catch {}
         };
-        window.trackPurchase = function (amount, params) {
+        window.trackInitiateCheckout = function (params) {
+          try { window.fbq('track', 'InitiateCheckout', params); } catch {}
+        };
+        window.trackPurchase = function (amount, params, eventId) {
           try {
-            window.fbq(
-              'track',
-              'Purchase',
-              Object.assign({ value: Number(amount) || 0, currency: 'INR' }, params || {})
-            );
+            const payload = Object.assign({ value: Number(amount) || 0, currency: 'INR' }, params || {});
+            if (eventId) {
+              window.fbq('track', 'Purchase', payload, { eventID: eventId });
+            } else {
+              window.fbq('track', 'Purchase', payload);
+            }
           } catch {}
         };
       }

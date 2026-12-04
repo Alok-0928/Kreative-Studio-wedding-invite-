@@ -28,14 +28,31 @@ export function trackLead(template) {
   });
 }
 
-export function trackPurchase(template, orderId) {
-  if (typeof window === 'undefined' || typeof window.trackPurchase !== 'function' || !template) return;
-  window.trackPurchase(parsePriceValue(template.price), {
+export function trackInitiateCheckout(template) {
+  if (typeof window === 'undefined' || typeof window.trackInitiateCheckout !== 'function' || !template) return;
+  window.trackInitiateCheckout({
     content_ids: [template.id],
     content_name: template.title,
     content_type: 'product',
-    order_id: orderId || undefined,
+    value: parsePriceValue(template.price),
+    currency: 'INR',
   });
+}
+
+export function trackPurchase(template, orderId, amountInPaise) {
+  if (typeof window === 'undefined' || typeof window.trackPurchase !== 'function' || !template) return;
+  const key = orderId ? `fb_purchase_${orderId}` : null;
+  if (key && window.sessionStorage?.getItem(key)) return;
+  const amountInRupees =
+    typeof amountInPaise === 'number' && amountInPaise > 0
+      ? amountInPaise / 100
+      : parsePriceValue(template.price);
+  window.trackPurchase(amountInRupees, {
+    content_ids: [template.id],
+    content_name: template.title,
+    content_type: 'product',
+  }, orderId);
+  if (key) window.sessionStorage?.setItem(key, '1');
 }
 
 export function trackContact(template) {

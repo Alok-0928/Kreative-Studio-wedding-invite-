@@ -4,7 +4,7 @@ import { CheckCircle2, CreditCard, MessageCircle, X } from 'lucide-react';
 import TemplatePreview from './TemplatePreview';
 import DatePickerField from './DatePickerField';
 import { SITE_CONFIG } from '../config/siteConfig';
-import { trackContact, trackLead, trackPurchase } from '../lib/metaPixel';
+import { trackContact, trackInitiateCheckout, trackPurchase } from '../lib/metaPixel';
 import { useLockScroll, waLink } from '../lib/utils';
 
 function validateName(raw) {
@@ -107,7 +107,8 @@ export default function CheckoutModal({ template, onClose }) {
           throw new Error(orderData.error || 'Could not initiate payment order.');
         }
 
-        trackLead(template);
+        // Old: trackLead(template);
+        trackInitiateCheckout(template);
         setOrderId(orderData.orderId);
 
         const rzp = new window.Razorpay({
@@ -142,7 +143,7 @@ export default function CheckoutModal({ template, onClose }) {
               const pid = res.razorpay_payment_id || 'verified';
               const oid = res.razorpay_order_id || orderData.orderId;
               if (oid) setOrderId(oid);
-              trackPurchase(template, oid);
+              trackPurchase(template, oid, orderData.amount);
               setPaidId(pid);
               // Auto-popup removed; customer clicks the WhatsApp link on the popped confirmation card:
               // window.open(waLink(message(pid, oid)), '_blank', 'noopener');

@@ -4,7 +4,7 @@
 export const SITE_CONFIG = {
   brandName: 'Kreative Studio',
   tagline: 'Interactive wedding invitation websites',
-  supportEmail: 'hello@kreativestudio.com',
+  supportEmail: 'kreative.studio004@gmail.com',
 
   // Business WhatsApp number (set VITE_WHATSAPP_NUMBER in .env / Vercel env vars, digits only e.g. 919876543210)
   // Old hardcoded placeholder removed: whatsappNumber: '919876543210',
@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
   defaultPrice: '₹599',
 
   // Social links (leave '' to hide an icon)
-  instagram: 'https://instagram.com',
+  instagram: 'https://www.instagram.com/kreative._.studio/',
   youtube: '',
 
   // Online payment – set VITE_ENABLE_ONLINE_PAYMENT=true and VITE_RAZORPAY_KEY_ID in Vercel env vars
