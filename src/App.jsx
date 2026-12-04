@@ -15,17 +15,21 @@ import Footer from './components/Footer';
 const TemplateProductPage = lazy(() => import('./components/TemplateProductPage'));
 const FullScreenDemo = lazy(() => import('./components/FullScreenDemo'));
 const CheckoutModal = lazy(() => import('./components/CheckoutModal'));
+const TermsPage = lazy(() => import('./components/TermsPage'));
 
 export default function App() {
   const [page, setPage] = useState(null); // template shown on its own page
+  const [legalPage, setLegalPage] = useState(null); // 'terms' | null
   const [demo, setDemo] = useState(null); // template open in the live demo
   const [order, setOrder] = useState(null); // template in the order popup
 
-  const openPage = (t) => { setPage(t); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const openPage = (t) => { setLegalPage(null); setPage(t); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const openTerms = () => { setPage(null); setLegalPage('terms'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
-  // When on a template page, nav links first return to the home page, then scroll.
+  // When on a template/legal page, nav links first return to the home page, then scroll.
   const goHome = (hash) => {
     setPage(null);
+    setLegalPage(null);
     requestAnimationFrame(() => {
       const el = hash && hash !== '#top' ? document.querySelector(hash) : null;
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -35,9 +39,13 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
-      <Navbar onHome={page ? goHome : null} />
+      <Navbar onHome={page || legalPage ? goHome : null} />
       <main className="flex-1">
-        {page ? (
+        {legalPage === 'terms' ? (
+          <Suspense fallback={<div className="wrap py-20 text-center text-sm text-muted">Loading...</div>}>
+            <TermsPage onBack={() => goHome('#top')} />
+          </Suspense>
+        ) : page ? (
           <Suspense fallback={<div className="wrap py-20 text-center text-sm text-muted">Loading template...</div>}>
             <TemplateProductPage template={page} onBack={() => goHome('#templates')} onOpen={openPage} onDemo={setDemo} onBuy={setOrder} />
           </Suspense>
@@ -54,7 +62,7 @@ export default function App() {
           </>
         )}
       </main>
-      <Footer onHome={page ? goHome : null} />
+      <Footer onHome={page || legalPage ? goHome : null} onTerms={openTerms} />
 
       <Suspense fallback={null}>
         <AnimatePresence>{demo && <FullScreenDemo template={demo} onClose={() => setDemo(null)} onBuy={setOrder} />}</AnimatePresence>

@@ -19,6 +19,94 @@ export default function TemplatePreview({ template, mode = 'hover', className = 
   const scroll =
     mode === 'auto' ? 'animate-autoscroll' : mode === 'hover' ? 'transition-transform duration-[2400ms] ease-in-out group-hover:-translate-y-1/2' : '';
 
+  if (template.id === 'ayodhya-shubh-vivah') {
+    return (
+      <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ background: bg, fontSize: Math.max(5, w / 18) }}>
+        <img
+          src={template.image}
+          alt={`${template.title} wedding invite preview`}
+          className="block h-full w-full select-none object-cover"
+          loading="lazy"
+          draggable="false"
+        />
+        {/* Soft pink rose petals */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {[
+            { left: '22%', top: '34%', rot: '-25deg', size: '0.65em' },
+            { left: '54%', top: '37%', rot: '35deg', size: '0.75em' },
+            { left: '60%', top: '53%', rot: '-18deg', size: '0.8em' },
+            { left: '51%', top: '58%', rot: '22deg', size: '0.7em' },
+            { left: '30%', top: '63%', rot: '-40deg', size: '0.6em' },
+          ].map((p, idx) => (
+            <span
+              key={idx}
+              className="absolute rounded-full bg-[#e88799]/80"
+              style={{ left: p.left, top: p.top, width: p.size, height: `calc(${p.size} * 0.7)`, transform: `rotate(${p.rot})` }}
+            />
+          ))}
+        </div>
+        {/* Couple Title Overlay */}
+        <div className="pointer-events-none absolute inset-x-0 top-[11%] flex flex-col items-center px-[8%] text-center">
+          <p className="font-serif text-[2.1em] leading-[1.02] tracking-tight text-[#9e3b24]">Akash</p>
+          <p className="my-[0.12em] font-serif text-[0.82em] italic text-[#9e4c36]">weds</p>
+          <p className="font-serif text-[2.1em] leading-[1.02] tracking-tight text-[#9e3b24]">Drashti</p>
+          <p className="mt-[0.7em] text-[0.44em] font-semibold uppercase tracking-[0.22em] text-[#7a5a48]">
+            14 February 2027 · Ayodhya
+          </p>
+        </div>
+        <p className="pointer-events-none absolute inset-x-0 bottom-[7%] text-center text-[0.42em] font-semibold uppercase tracking-[0.28em] text-white/90 drop-shadow">
+          Scroll
+        </p>
+      </div>
+    );
+  }
+
+  if (template.id === 'padharo-mhare-des') {
+    return (
+      <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ background: bg, fontSize: Math.max(5, w / 18) }}>
+        {/* Carved wooden double doors inside the arch cutout */}
+        <div
+          className="pointer-events-none absolute left-[13.5%] right-[13.5%] top-[31%] bottom-[10%] flex overflow-hidden rounded-t-[45%] shadow-inner"
+          style={{ background: 'linear-gradient(180deg, #5e270e 0%, #7d3816 45%, #55210a 100%)' }}
+        >
+          {[0, 1].map((side) => (
+            <div key={side} className="relative flex-1 border-x border-[#3a1606]/70 p-[6%]">
+              <div className="grid h-full grid-cols-2 gap-[8%] rounded-[4%] border border-[#a86a2a]/40 p-[6%]">
+                {[0, 1, 2, 3].map((panel) => (
+                  <div key={panel} className="rounded-[6%] border border-[#c88a3a]/35 bg-[#4f200b]/55 shadow-inner" />
+                ))}
+              </div>
+              {/* Brass lion-ring knocker */}
+              <div
+                className={`absolute top-[42%] ${side === 0 ? 'right-[14%]' : 'left-[14%]'} flex h-[1.3em] w-[1.3em] items-center justify-center rounded-full border-[0.14em] border-[#d9a648] bg-[#8f5b1e]/80 shadow`}
+              >
+                <span className="h-[0.45em] w-[0.45em] rounded-full bg-[#f0c76e]" />
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* Arch frame */}
+        <img
+          src={template.image}
+          alt={`${template.title} wedding invite preview`}
+          className="relative z-10 block h-full w-full select-none object-cover mix-blend-multiply"
+          loading="lazy"
+          draggable="false"
+        />
+        {/* Bottom couple card */}
+        <div className="pointer-events-none absolute inset-x-[7%] bottom-[6.5%] z-20 rounded-[0.8em] border border-[#d4a359]/35 bg-[#4a2614]/88 px-[6%] py-[5.5%] text-center backdrop-blur-sm">
+          <p className="font-serif text-[1.25em] leading-tight text-[#fff5e4]">Nikhil &amp; Manvi</p>
+          <p className="mt-[0.3em] text-[0.44em] font-semibold uppercase tracking-[0.22em] text-[#f0d8b0]">
+            14 February 2027
+          </p>
+          <p className="mt-[0.55em] text-[0.38em] font-bold uppercase tracking-[0.26em] text-[#e5be7d]">
+            Tap the door to knock
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (template.image) {
     return (
       <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ background: bg }}>

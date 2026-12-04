@@ -1,12 +1,11 @@
 import React from 'react';
-import { ArrowRight, Instagram, Mail, Youtube } from 'lucide-react';
+import { ArrowRight, Instagram, Mail, MessageCircle, Youtube } from 'lucide-react';
 import Reveal from './Reveal';
 import { SITE_CONFIG } from '../config/siteConfig';
-// Pre-payment WhatsApp chat removed; WhatsApp triggers automatically after verified payment
-// import { MessageCircle } from 'lucide-react';
-// import { waLink } from '../lib/utils';
+import { trackContact } from '../lib/metaPixel';
+import { waLink } from '../lib/utils';
 
-export default function Footer({ onHome }) {
+export default function Footer({ onHome, onTerms }) {
   const nav = (e, h) => { if (onHome) { e.preventDefault(); onHome(h); } };
   const year = new Date().getFullYear();
   return (
@@ -46,6 +45,16 @@ export default function Footer({ onHome }) {
             {SITE_CONFIG.youtube && (
               <a href={SITE_CONFIG.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 bg-white/70 hover:border-ink/30"><Youtube className="h-4 w-4" /></a>
             )}
+            <a
+              href={waLink(`Hi ${SITE_CONFIG.brandName}! I have a question about your wedding invite websites.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              onClick={() => trackContact()}
+              className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 bg-white/70 hover:border-ink/30"
+            >
+              <MessageCircle className="h-4 w-4 text-[#1fa855]" />
+            </a>
             <a href={`mailto:${SITE_CONFIG.supportEmail}`} aria-label="Email" className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 bg-white/70 hover:border-ink/30"><Mail className="h-4 w-4" /></a>
           </div>
         </div>
@@ -64,7 +73,20 @@ export default function Footer({ onHome }) {
             {/* Pre-payment WhatsApp support link removed */}
             {/* <li><a href={waLink('Hi! I need help with my wedding invite.')} target="_blank" rel="noopener noreferrer" className="hover:text-ink">WhatsApp support</a></li> */}
             <li><a href="#privacy" className="hover:text-ink">Privacy policy</a></li>
-            <li><a href="#terms" className="hover:text-ink">Terms &amp; refunds</a></li>
+            <li>
+              <a
+                href="#terms"
+                onClick={(e) => {
+                  if (onTerms) {
+                    e.preventDefault();
+                    onTerms();
+                  }
+                }}
+                className="hover:text-ink"
+              >
+                Terms &amp; Conditions
+              </a>
+            </li>
           </ul>
         </div>
       </div>
