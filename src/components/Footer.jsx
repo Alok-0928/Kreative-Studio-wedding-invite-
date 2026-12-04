@@ -5,7 +5,7 @@ import { SITE_CONFIG } from '../config/siteConfig';
 import { trackContact } from '../lib/metaPixel';
 import { waLink } from '../lib/utils';
 
-export default function Footer({ onHome, onTerms }) {
+export default function Footer({ onHome, onTerms, onPrivacy }) {
   const nav = (e, h) => { if (onHome) { e.preventDefault(); onHome(h); } };
   const year = new Date().getFullYear();
   return (
@@ -72,7 +72,20 @@ export default function Footer({ onHome, onTerms }) {
             <li><a href={`mailto:${SITE_CONFIG.supportEmail}`} className="hover:text-ink">{SITE_CONFIG.supportEmail}</a></li>
             {/* Pre-payment WhatsApp support link removed */}
             {/* <li><a href={waLink('Hi! I need help with my wedding invite.')} target="_blank" rel="noopener noreferrer" className="hover:text-ink">WhatsApp support</a></li> */}
-            <li><a href="#privacy" className="hover:text-ink">Privacy policy</a></li>
+            <li>
+              <a
+                href="#privacy"
+                onClick={(e) => {
+                  if (onPrivacy) {
+                    e.preventDefault();
+                    onPrivacy();
+                  }
+                }}
+                className="hover:text-ink"
+              >
+                Privacy policy
+              </a>
+            </li>
             <li>
               <a
                 href="#terms"
