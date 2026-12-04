@@ -1,5 +1,6 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { trackEvent } from './lib/metaPixel';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Marquee from './components/Marquee';
@@ -23,6 +24,15 @@ export default function App() {
   const [legalPage, setLegalPage] = useState(null); // 'terms' | 'privacy' | null
   const [demo, setDemo] = useState(null); // template open in the live demo
   const [order, setOrder] = useState(null); // template in the order popup
+  const firstView = useRef(true);
+
+  useEffect(() => {
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    trackEvent('PageView');
+  }, [page?.id, legalPage]);
 
   const openPage = (t) => { setLegalPage(null); setPage(t); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const openTerms = () => { setPage(null); setLegalPage('terms'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
