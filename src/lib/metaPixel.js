@@ -1,6 +1,16 @@
 /**
- * Meta Pixel event helpers (calls base functions injected in index.html).
+ * Meta Pixel event helpers (calls window.fbq initialized in index.html).
  */
+
+export function trackEvent(name, params = {}, eventId) {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  try {
+    if (eventId) window.fbq('track', name, params, { eventID: eventId });
+    else window.fbq('track', name, params);
+  } catch {
+    // ignore pixel errors
+  }
+}
 
 export function parsePriceValue(priceStr) {
   const num = parseInt(String(priceStr || '').replace(/[^0-9]/g, ''), 10);
@@ -8,8 +18,8 @@ export function parsePriceValue(priceStr) {
 }
 
 export function trackDemoView(template) {
-  if (typeof window === 'undefined' || typeof window.trackDemoView !== 'function' || !template) return;
-  window.trackDemoView({
+  if (!template) return;
+  trackEvent('ViewContent', {
     content_ids: [template.id],
     content_name: template.title,
     content_type: 'product',
@@ -19,8 +29,8 @@ export function trackDemoView(template) {
 }
 
 export function trackLead(template) {
-  if (typeof window === 'undefined' || typeof window.trackLead !== 'function' || !template) return;
-  window.trackLead({
+  if (!template) return;
+  trackEvent('Lead', {
     content_ids: [template.id],
     content_name: template.title,
     value: parsePriceValue(template.price),
@@ -29,8 +39,8 @@ export function trackLead(template) {
 }
 
 export function trackInitiateCheckout(template) {
-  if (typeof window === 'undefined' || typeof window.trackInitiateCheckout !== 'function' || !template) return;
-  window.trackInitiateCheckout({
+  if (!template) return;
+  trackEvent('InitiateCheckout', {
     content_ids: [template.id],
     content_name: template.title,
     content_type: 'product',
@@ -40,26 +50,30 @@ export function trackInitiateCheckout(template) {
 }
 
 export function trackPurchase(template, orderId, amountInPaise) {
-  if (typeof window === 'undefined' || typeof window.trackPurchase !== 'function' || !template) return;
+  if (!template || typeof window === 'undefined') return;
   const key = orderId ? `fb_purchase_${orderId}` : null;
   if (key && window.sessionStorage?.getItem(key)) return;
   const amountInRupees =
     typeof amountInPaise === 'number' && amountInPaise > 0
       ? amountInPaise / 100
       : parsePriceValue(template.price);
-  window.trackPurchase(amountInRupees, {
-    content_ids: [template.id],
-    content_name: template.title,
-    content_type: 'product',
-  }, orderId);
+  trackEvent(
+    'Purchase',
+    {
+      content_ids: [template.id],
+      content_name: template.title,
+      content_type: 'product',
+      value: amountInRupees,
+      currency: 'INR',
+    },
+    orderId
+  );
   if (key) window.sessionStorage?.setItem(key, '1');
 }
 
 export function trackContact(template) {
-  if (typeof window === 'undefined' || typeof window.trackContact !== 'function') return;
-  window.trackContact(
-    template
-      ? { content_ids: [template.id], content_name: template.title }
-      : undefined
+  trackEvent(
+    'Contact',
+    template ? { content_ids: [template.id], content_name: template.title } : {}
   );
 }

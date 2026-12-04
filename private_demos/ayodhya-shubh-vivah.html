@@ -452,16 +452,18 @@ $('#rSend').onclick=()=>{const n=$('#rN').value.trim();if(!n){toast('Please ente
 
 /* ============ music ============ */
 let ac=null,mg=null,plk=null,on=false,au=null;const mb=$('#mbtn');
+function ensureAc(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;const dl=ac.createDelay();dl.delayTime.value=.38;const fb=ac.createGain();fb.gain.value=.32;mg.connect(lp);lp.connect(ac.destination);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(ac.destination);
+ [[146.83,.04],[220,.025],[110,.03]].forEach(([f,gg])=>{const o=ac.createOscillator(),q=ac.createGain();o.type='sine';o.frequency.value=f;q.gain.value=gg;o.connect(q).connect(mg);o.start()})}
+ if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function unlockAudio(){try{const a=ensureAc();const b=a.createBuffer(1,1,22050);const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}}
 function musicOn(){try{
  if(D.musicSrc){if(!au){au=new Audio(D.musicSrc);au.loop=true;au.volume=0}au.play().catch(()=>{});let v=0;const k=setInterval(()=>{v=Math.min(.6,v+.03);au.volume=v;if(v>=.6)clearInterval(k)},120)}
- else{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;const dl=ac.createDelay();dl.delayTime.value=.38;const fb=ac.createGain();fb.gain.value=.32;mg.connect(lp);lp.connect(ac.destination);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(ac.destination);
-   [[146.83,.04],[220,.025],[110,.03]].forEach(([f,gg])=>{const o=ac.createOscillator(),q=ac.createGain();o.type='sine';o.frequency.value=f;q.gain.value=gg;o.connect(q).connect(mg);o.start()})}
-  ac.resume();mg.gain.cancelScheduledValues(ac.currentTime);mg.gain.setValueAtTime(mg.gain.value,ac.currentTime);mg.gain.linearRampToValueAtTime(.85,ac.currentTime+3);
+ else{ensureAc();const ramp=()=>{mg.gain.cancelScheduledValues(ac.currentTime);mg.gain.setValueAtTime(mg.gain.value,ac.currentTime);mg.gain.linearRampToValueAtTime(.85,ac.currentTime+3)};if(ac.state==='suspended'){ac.resume().then(ramp).catch(()=>{})}else{ramp()}
   const tune=[587.33,659.25,739.99,880,739.99,659.25,587.33,0,493.88,587.33,659.25,587.33,493.88,440,392,0];let k=0;clearInterval(plk);
-  plk=setInterval(()=>{const f=tune[k++%tune.length];if(!f)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(.08,t+.02);q.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(q).connect(mg);o.start(t);o.stop(t+2.3)},600)}
+  plk=setInterval(()=>{if(!ac||ac.state!=='running')return;const f=tune[k++%tune.length];if(!f)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(.08,t+.02);q.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(q).connect(mg);o.start(t);o.stop(t+2.3)},600)}
  on=true;mb.classList.add('on')}catch(e){on=false}}
 function musicOff(){if(au)au.pause();if(ac){clearInterval(plk);mg.gain.linearRampToValueAtTime(0,ac.currentTime+.6)}on=false;mb.classList.remove('on')}
-mb.addEventListener('click',()=>on?musicOff():musicOn());
+mb.addEventListener('click',()=>{unlockAudio();on?musicOff():musicOn()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on){musicOff();on='resume'}else if(!document.hidden&&on==='resume')musicOn()});
 
 /* ============ opening: the temple doors ============ */
@@ -476,7 +478,7 @@ function layoutDoors(){const o=$('#open');if(!o)return;const W=innerWidth,H=inne
  b.style.transformOrigin=`${(k.cx/k.iw*100).toFixed(2)}% ${(((y0+y1)/2)/k.ih*100).toFixed(2)}%`;
  const r=$('#ring');r.style.left=(x+k.cx*sc)+'px';r.style.top=(y+(y0+(y1-y0)*.58)*sc)+'px'}
 let opened=false,started=false;
-function openDoors(){if(opened)return;opened=true;const o=$('#open');o.classList.add('go');musicOn();started=true;
+function openDoors(){if(opened)return;opened=true;unlockAudio();const o=$('#open');o.classList.add('go');musicOn();started=true;
  setTimeout(()=>{$('#dbox').style.transform='scale(3.4)';$('#dbox').style.opacity='0'},1150);
  setTimeout(()=>{document.body.classList.remove('locked');mb.classList.add('show');$('#names').classList.add('on')},1700);
  setTimeout(()=>{$('#hint').classList.add('on')},3600);
