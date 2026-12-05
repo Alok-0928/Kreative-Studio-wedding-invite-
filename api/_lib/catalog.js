@@ -4,8 +4,8 @@
  */
 
 export const TEMPLATE_CATALOG = Object.freeze({
-  'padharo-mhare-des': { id: 'padharo-mhare-des', title: 'Padharo Mhare Des', amountPaise: 199900, currency: 'INR' },
-  'ayodhya-shubh-vivah': { id: 'ayodhya-shubh-vivah', title: 'Shubh Vivah Ayodhya', amountPaise: 199900, currency: 'INR' },
+  'padharo-mhare-des': { id: 'padharo-mhare-des', title: 'Padharo Mhare Des', amountPaise: 149900, currency: 'INR' },
+  'ayodhya-shubh-vivah': { id: 'ayodhya-shubh-vivah', title: 'Shubh Vivah Ayodhya', amountPaise: 149900, currency: 'INR' },
   'wine-blush-book': { id: 'wine-blush-book', title: 'Wine & Blush', amountPaise: 59900, currency: 'INR' },
   'rajasthani-palace': { id: 'rajasthani-palace', title: 'Rajasthani Palace', amountPaise: 59900, currency: 'INR' },
   'mughal-emerald': { id: 'mughal-emerald', title: 'Mughal Emerald', amountPaise: 59900, currency: 'INR' },
