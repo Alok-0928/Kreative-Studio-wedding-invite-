@@ -15,14 +15,14 @@ export const CATEGORIES = [
 
 export const TEMPLATES = [
   {
-    id: 'padharo-mhare-des', title: 'Padharo Mhare Des', price: '₹1,999',
+    id: 'padharo-mhare-des', title: 'Padharo Mhare Des', price: '₹1,499',
     category: 'royal-heritage', categoryLabel: 'Royal & Heritage',
     description: 'A painted old-city Jaipur street unfolds on khadi cloth — decorated rickshaw rides, palace jharokhas, and royal Rajasthani storytelling.',
     image: '/previews/padharo-mhare-des.webp', demoUrl: '/demos/padharo-mhare-des.html',
     theme: { primary: '#7a2230', accent: '#b8893e', bg: '#fdf6ea' },
   },
   {
-    id: 'ayodhya-shubh-vivah', title: 'Shubh Vivah Ayodhya', price: '₹1,999',
+    id: 'ayodhya-shubh-vivah', title: 'Shubh Vivah Ayodhya', price: '₹1,499',
     category: 'royal-heritage', categoryLabel: 'Royal & Heritage',
     description: 'Carved temple doors open to painted scenes of Ayodhya at dawn, peacock gardens, sacred mandap, and a lotus-lake finale.',
     image: '/previews/ayodhya-shubh-vivah.webp', demoUrl: '/demos/ayodhya-shubh-vivah.html',

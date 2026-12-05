@@ -67,10 +67,10 @@ function createMockRes() {
   return res;
 }
 
-test('catalog contains all 19 templates (2 at Rs. 1,999 and 17 at Rs. 599) and ignores arbitrary IDs', () => {
+test('catalog contains all 19 templates (2 at Rs. 1,499 and 17 at Rs. 599) and ignores arbitrary IDs', () => {
   assert.equal(Object.keys(TEMPLATE_CATALOG).length, 19);
-  assert.equal(getCatalogTemplate('padharo-mhare-des').amountPaise, 199900);
-  assert.equal(getCatalogTemplate('ayodhya-shubh-vivah').amountPaise, 199900);
+  assert.equal(getCatalogTemplate('padharo-mhare-des').amountPaise, 149900);
+  assert.equal(getCatalogTemplate('ayodhya-shubh-vivah').amountPaise, 149900);
   const t = getCatalogTemplate('wine-blush-book');
   assert.equal(t.amountPaise, 59900);
   assert.equal(getCatalogTemplate('../etc/passwd'), null);
