@@ -21,12 +21,6 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const ip = getClientIp(req);
-  const limit = await enforceRateLimit(`verify:${ip}`, { max: 20, windowMs: 15 * 60 * 1000 });
-  applyRateLimitHeaders(res, limit);
-  if (!limit.allowed) {
-    return res.status(429).json({ error: 'Too many verification attempts. Please wait.' });
-  }
-
   try {
     const env = getEnv();
     if (env.IS_PRODUCTION) {
@@ -42,14 +36,21 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing razorpay_order_id or razorpay_payment_id.' });
     }
 
-    const existingOrder = await getOrderByRazorpayOrderId(orderId);
-    if (!existingOrder) {
-      return res.status(404).json({ error: 'Order not found.' });
-    }
-
     const sigValid = verifyRazorpayCheckoutSignature({ orderId, paymentId, signature });
     if (!sigValid) {
       return res.status(400).json({ error: 'Invalid payment signature.' });
+    }
+
+    const [limit, existingOrder] = await Promise.all([
+      enforceRateLimit(`verify:${ip}`, { max: 20, windowMs: 15 * 60 * 1000 }),
+      getOrderByRazorpayOrderId(orderId),
+    ]);
+    applyRateLimitHeaders(res, limit);
+    if (!limit.allowed) {
+      return res.status(429).json({ error: 'Too many verification attempts. Please wait.' });
+    }
+    if (!existingOrder) {
+      return res.status(404).json({ error: 'Order not found.' });
     }
 
     const paymentConfirmed = await verifyRazorpayPaymentAmountAndStatus({
