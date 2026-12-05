@@ -56,14 +56,17 @@ export default function CheckoutModal({ template, onClose }) {
   const [paidId, setPaidId] = useState('');
   const [orderId, setOrderId] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '' });
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onClose();
+    const k = (e) => {
+      if (e.key === 'Escape' && !paidId && !isVerifying) onClose();
+    };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+  }, [onClose, paidId, isVerifying]);
 
   const message = (pid = paidId, oid = orderId) =>
     pid
@@ -126,6 +129,7 @@ export default function CheckoutModal({ template, onClose }) {
             ondismiss: () => setIsProcessing(false),
           },
           handler: async (res) => {
+            setIsVerifying(true);
             try {
               const verifyRes = await fetch(`${SITE_CONFIG.apiBaseUrl}/payment/verify`, {
                 method: 'POST',
@@ -151,6 +155,7 @@ export default function CheckoutModal({ template, onClose }) {
               setErrorMsg(err.message || 'Verification failed. Contact support with your payment ID.');
             } finally {
               setIsProcessing(false);
+              setIsVerifying(false);
             }
           },
         });
@@ -181,7 +186,7 @@ export default function CheckoutModal({ template, onClose }) {
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" onClick={paidId || isVerifying ? undefined : onClose}>
       <motion.div
         initial={{ y: 40, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -192,9 +197,11 @@ export default function CheckoutModal({ template, onClose }) {
         aria-modal="true"
         className="relative max-h-[92vh] w-full max-w-[860px] overflow-y-auto rounded-t-[32px] bg-ivory shadow-lift sm:rounded-[32px]"
       >
-        <button onClick={onClose} className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white shadow-soft" aria-label="Close">
-          <X className="h-4 w-4" />
-        </button>
+        {!paidId && !isVerifying && (
+          <button onClick={onClose} className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white shadow-soft" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        )}
 
         <div className="grid md:grid-cols-[.9fr_1.1fr]">
           <div className="hidden items-center justify-center p-8 md:flex" style={{ background: `radial-gradient(120% 90% at 50% 0%, ${template.theme.bg}, ${template.theme.accent}33)` }}>
@@ -204,13 +211,21 @@ export default function CheckoutModal({ template, onClose }) {
           </div>
 
           <div className="p-7 sm:p-9">
-            {paidId ? (
+            {isVerifying ? (
+              <div className="py-10 text-center">
+                <span className="mx-auto block h-10 w-10 animate-spin rounded-full border-[3px] border-maroon/20 border-t-maroon" />
+                <h3 className="mt-5 font-serif text-[26px] text-ink">Confirming your payment...</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
+                  Please wait while your WhatsApp order link is being generated. Do not close or refresh this page.
+                </p>
+              </div>
+            ) : paidId ? (
               <div className="py-6 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-sage" />
                 <h3 className="mt-4 font-serif text-[30px] text-ink">Payment verified</h3>
-                <p className="mt-2 text-[14.5px] text-muted">
-                  Thank you! Click the WhatsApp link below to share your wedding details with our team — your invite will be ready within 12 hours.
-                </p>
+                <div className="mt-3 rounded-2xl border border-amber-300/60 bg-amber-50/90 px-4 py-3 text-[13.5px] leading-relaxed text-amber-950">
+                  <strong>Important:</strong> Please wait and do not close this page — your WhatsApp link is ready below. Tap it to send your wedding details so we can prepare your invite within 12 hours.
+                </div>
                 <p className="mt-3 rounded-xl border border-ink/[.07] bg-white px-4 py-2 text-[12px] font-mono text-muted">
                   Order: {orderId || '—'} · Payment: {paidId}
                 </p>
@@ -223,6 +238,13 @@ export default function CheckoutModal({ template, onClose }) {
                 >
                   <MessageCircle className="h-4 w-4" /> Share details on WhatsApp →
                 </a>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="mt-4 inline-block text-[12.5px] font-semibold text-muted underline underline-offset-4 hover:text-ink"
+                >
+                  Done? Return to templates
+                </button>
               </div>
             ) : (
               <>

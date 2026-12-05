@@ -33,31 +33,37 @@ export const REVIEWS = [
     quote: "We ditched the boring video invite — and our guests couldn't stop sharing ours.",
     couple: 'Rohan & Ananya',
     city: 'Mumbai',
+    image: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=240&q=80',
   },
   {
     quote: 'Our parents wanted traditional. We wanted modern. This gave us both.',
     couple: 'Varun & Sanjana',
     city: 'Jaipur',
+    image: 'https://images.unsplash.com/photo-1610173827043-9db50e0d8ef9?auto=format&fit=crop&w=240&q=80',
   },
   {
     quote: "We thought it'd be complicated. It was easier than ordering food on Zomato.",
     couple: 'Aditya & Meera',
     city: 'Delhi NCR',
+    image: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=240&q=80',
   },
   {
     quote: 'This invite got more attention than our engagement photos.',
     couple: 'Kunal & Natasha',
     city: 'Udaipur',
+    image: 'https://images.unsplash.com/photo-1623091411395-09e79fdbfcf3?auto=format&fit=crop&w=240&q=80',
   },
   {
     quote: 'We spent less on this template than on one mehendi outfit — and it impressed more people.',
     couple: 'Siddharth & Rhea',
     city: 'Bengaluru',
+    image: 'https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=240&q=80',
   },
   {
     quote: "Finally — an invite people actually remember (and don't just skip).",
     couple: 'Kabir & Tanya',
     city: 'Chandigarh',
+    image: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=240&q=80',
   },
 ];
 
